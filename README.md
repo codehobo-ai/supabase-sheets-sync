@@ -87,83 +87,79 @@ npm run dev
 
 Open [http://localhost:5173](http://localhost:5173) in your browser.
 
-## Syncing Google Sheets to Supabase
+## 🔄 Syncing Google Sheets to Supabase
 
-You have several options to sync your Google Sheets data to Supabase:
+**✨ Ready-to-use Google Apps Script included!**
 
-### Option 1: Supabase Edge Function (Recommended)
+This repository includes a complete, production-ready Google Apps Script that syncs your bank data from Google Sheets to Supabase automatically.
 
-Create a Supabase Edge Function that:
-1. Reads data from Google Sheets API
-2. Inserts/updates records in Supabase
-3. Runs on a schedule using Supabase Cron
+### Quick Start
 
-### Option 2: GitHub Actions
+1. **Get the Script**: Open `scripts/google-apps-script-sync.js`
+2. **Follow the Setup Guide**: See `scripts/GOOGLE_SHEETS_SYNC_SETUP.md` for detailed instructions
+3. **Quick Reference**: See `scripts/QUICK_REFERENCE.md` for a checklist and common issues
 
-Create a GitHub Action workflow that:
-1. Runs on a schedule (e.g., daily)
-2. Fetches data from Google Sheets API
-3. Updates Supabase using the service role key
+### Features of the Sync Script
 
-### Option 3: Apps Script in Google Sheets
+✅ **Automatic syncing** - Set up daily auto-sync at your preferred time
+✅ **Custom menu in Google Sheets** - Sync with one click
+✅ **Batch processing** - Handles large datasets efficiently
+✅ **Duplicate prevention** - Optional unique ID tracking
+✅ **Error handling** - Detailed logs and error messages
+✅ **Configurable column mapping** - Works with any sheet structure
+✅ **Connection testing** - Verify setup before syncing
 
-Set up a Google Apps Script that:
-1. Triggers on sheet changes or time-based
-2. Sends data to Supabase via REST API
+### 5-Minute Setup
 
-Example Apps Script:
-```javascript
-function syncToSupabase() {
-  const sheet = SpreadsheetApp.getActiveSheet();
-  const data = sheet.getDataRange().getValues();
+1. Open your Google Sheet → **Extensions** → **Apps Script**
+2. Paste the code from `scripts/google-apps-script-sync.js`
+3. Update the `CONFIG` object with your Supabase URL and Service Role Key
+4. Run `testSupabaseConnection()` to verify
+5. Run `syncToSupabase()` to sync your data
+6. Run `createDailyTrigger()` to enable automatic daily syncing
 
-  const SUPABASE_URL = 'your-project-url';
-  const SUPABASE_KEY = 'your-service-role-key';
+**📖 Full documentation:** `scripts/GOOGLE_SHEETS_SYNC_SETUP.md`
 
-  // Skip header row
-  for (let i = 1; i < data.length; i++) {
-    const row = data[i];
-    const transaction = {
-      date: row[0],
-      description: row[1],
-      amount: row[2],
-      category: row[3],
-      account: row[4]
-    };
+### Other Sync Options
 
-    UrlFetchApp.fetch(`${SUPABASE_URL}/rest/v1/transactions`, {
-      method: 'post',
-      headers: {
-        'apikey': SUPABASE_KEY,
-        'Authorization': `Bearer ${SUPABASE_KEY}`,
-        'Content-Type': 'application/json',
-        'Prefer': 'resolution=merge-duplicates'
-      },
-      payload: JSON.stringify(transaction)
-    });
-  }
-}
-```
+If you prefer a different approach:
+
+**Option 2: Supabase Edge Function**
+- Serverless function that pulls from Google Sheets API
+- Requires Supabase CLI and Google Sheets API setup
+- Can run on a schedule with Supabase Cron
+
+**Option 3: GitHub Actions**
+- Workflow that runs on a schedule
+- Requires GitHub repository and secrets management
+- Good for version-controlled sync logic
 
 ## Project Structure
 
 ```
-src/
-├── components/        # Reusable React components
-│   ├── TransactionList.tsx
-│   └── TransactionFilters.tsx
-├── hooks/            # Custom React hooks
-│   └── useTransactions.ts
-├── lib/              # Utility libraries
-│   └── supabase.ts
-├── pages/            # Page components
-│   └── Dashboard.tsx
-├── types/            # TypeScript type definitions
-│   ├── database.ts
-│   └── transaction.ts
-├── App.tsx           # Main app component with routing
-├── App.css           # Global styles
-└── main.tsx          # App entry point
+supabase-sheets-sync/
+├── src/
+│   ├── components/        # Reusable React components
+│   │   ├── TransactionList.tsx
+│   │   └── TransactionFilters.tsx
+│   ├── hooks/            # Custom React hooks
+│   │   └── useTransactions.ts
+│   ├── lib/              # Utility libraries
+│   │   └── supabase.ts
+│   ├── pages/            # Page components
+│   │   └── Dashboard.tsx
+│   ├── types/            # TypeScript type definitions
+│   │   ├── database.ts
+│   │   └── transaction.ts
+│   ├── App.tsx           # Main app component with routing
+│   ├── App.css           # Global styles
+│   └── main.tsx          # App entry point
+├── scripts/              # Google Sheets sync scripts
+│   ├── google-apps-script-sync.js      # Complete sync script
+│   ├── GOOGLE_SHEETS_SYNC_SETUP.md     # Detailed setup guide
+│   └── QUICK_REFERENCE.md              # Quick reference card
+├── .env.example          # Environment variables template
+└── README.md             # This file
 ```
 
 ## Customization
